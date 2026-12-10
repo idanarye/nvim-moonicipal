@@ -122,6 +122,7 @@ function M.transformer_as_function(transformer)
 end
 
 function M.fake_scratch_buffer(set_buffer_name_to)
+    local bufnr = vim.api.nvim_get_current_buf()
     local already_set_name = vim.api.nvim_buf_get_name(0)
     if already_set_name ~= '' then
         error(string.format('Cannot make %s a scratch buffer', vim.inspect(already_set_name)))
@@ -136,10 +137,12 @@ function M.fake_scratch_buffer(set_buffer_name_to)
         callback = function()
         end,
     })
-    vim.api.nvim_create_autocmd('BufModifiedSet', {
-        buffer = 0,
-        callback = function()
-            vim.o.modified = false
+    vim.api.nvim_create_autocmd('OptionSet', {
+        pattern = {'modified'},
+        callback = function(args)
+            if vim.api.nvim_win_get_buf(args.win) == bufnr then
+                vim.o.modified = false
+            end
         end,
     })
 end
